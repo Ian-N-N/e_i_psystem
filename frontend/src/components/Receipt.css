@@ -1,0 +1,117 @@
+/* Base styles for receipt */
+.receipt-container {
+  width: 100%;
+  max-width: 320px; /* Standard 80mm thermal paper approx width */
+  margin: 0 auto;
+  padding: 24px;
+  background: white;
+  color: black;
+  font-family: 'Courier New', Courier, monospace; /* Classic thermal printer font */
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1); /* Subtle preview shadow */
+  border-radius: 4px;
+}
+
+.receipt-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.receipt-header h1 {
+  font-size: 18px;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  font-weight: 900;
+}
+
+.receipt-header p {
+  font-size: 12px;
+  margin: 0;
+}
+
+.receipt-divider {
+  border-bottom: 1px dashed #ccc;
+  margin: 12px 0;
+}
+
+.receipt-info p {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0;
+  font-size: 13px;
+}
+
+.receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.receipt-table th {
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 4px;
+}
+
+.receipt-table td {
+  padding: 4px 0;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.main-total {
+  font-weight: 900;
+  font-size: 18px;
+  margin-top: 12px;
+  border-top: 1px double #000;
+  padding-top: 8px;
+}
+
+.receipt-footer {
+  text-align: center;
+  margin-top: 30px;
+  font-size: 12px;
+}
+
+.receipt-footer p {
+  margin: 4px 0;
+}
+
+.barcode-placeholder {
+  margin-top: 20px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  opacity: 0.7;
+}
+
+/* Styles for real printing (Hide everything else) */
+@media print {
+  @page {
+    margin: 0;
+    size: 80mm auto; /* Optional: set custom page size */
+  }
+
+  body * {
+    visibility: hidden; /* Hide all other elements */
+  }
+
+  .receipt-container, .receipt-container * {
+    visibility: visible; /* Show only the receipt */
+  }
+
+  .receipt-container {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    box-shadow: none;
+    padding: 10px;
+  }
+}
