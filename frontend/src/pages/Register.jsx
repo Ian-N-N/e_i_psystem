@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { UserPlus, User, Mail, Lock, AlertCircle, ShoppingBag } from 'lucide-react';
+import { UserPlus, User, Mail, Lock, AlertCircle, ShoppingBag, Eye, EyeOff } from 'lucide-react';
 import './Login.css'; // Reusing the high-quality styles from Login
 
 const Register = () => {
@@ -11,6 +11,7 @@ const Register = () => {
     first_name: '',
     last_name: ''
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -98,7 +99,23 @@ const Register = () => {
             <label>Password</label>
             <div className="input-wrapper">
               <Lock className="input-icon" size={20} />
-              <input name="password" type="password" required className="input-base" placeholder="••••••••" value={formData.password} onChange={handleChange} />
+              <input
+                name="password"
+                type={showPassword ? "text" : "password"}
+                required
+                className="input-base with-toggle"
+                placeholder="••••••••"
+                value={formData.password}
+                onChange={handleChange}
+              />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword(!showPassword)}
+                tabIndex="-1"
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
             </div>
           </div>
 

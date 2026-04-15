@@ -8,24 +8,53 @@ const AdminLayout = () => {
   const { user, logout, isAdmin } = useAuth();
   const navigate = useNavigate();
 
+  const [activeShift, setActiveShift] = React.useState(null);
+
+  React.useEffect(() => {
+    if (user) fetchActiveShift();
+  }, [user]);
+
+  const fetchActiveShift = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/shifts/current', {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setActiveShift(data);
+      }
+    } catch (err) {}
+  };
+
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate('/');
   };
 
   const handleEndShift = async () => {
-    if (!window.confirm("Are you sure you want to close the current shift and generate the Z-Report?")) return;
+    if (!activeShift) {
+      alert("No active shift found to close.");
+      return;
+    }
+
+    const actual = prompt(`Closing Shift #${activeShift.id}\nExpected Cash: Ksh ${(activeShift.expected_cash / 100).toFixed(2)}\n\nPlease enter total ACTUAL cash found in drawer:`, "0");
+    if (actual === null) return;
+
     try {
-      const res = await fetch('http://localhost:5000/api/shifts/end', {
+      const res = await fetch(`http://localhost:5000/api/shifts/${activeShift.id}/end`, {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}` 
+        },
+        body: JSON.stringify({ actual_cash: parseFloat(actual) * 100 })
       });
-      const data = await res.json();
       if (res.ok) {
-        alert(`Shift Closed Successfully!\nExpected Cash: Ksh ${(data.shift.expected_cash / 100).toFixed(2)}\nZ-Report generated.`);
-        // Note: Actual cash vs Expected difference is calculated in advanced versions.
-      } else {
-        alert(data.error || 'Failed to close shift');
+        const data = await res.json();
+        const variance = (data.actual_cash - data.expected_cash) / 100;
+        alert(`Shift Closed!\nExpected: Ksh ${(data.expected_cash/100).toFixed(2)}\nActual: Ksh ${(data.actual_cash/100).toFixed(2)}\nVariance: Ksh ${variance.toFixed(2)}`);
+        setActiveShift(null);
+        navigate('/');
       }
     } catch(err) {
       alert("Error closing shift.");
@@ -65,6 +94,10 @@ const AdminLayout = () => {
                 <PieChart size={20} />
                 <span>Analytics</span>
               </NavLink>
+              <NavLink to="/admin/shifts" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+                <ShieldAlert size={20} />
+                <span>Shift History</span>
+              </NavLink>
               <NavLink to="/admin/ads" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
                 <Image size={20} />
                 <span>Advertisements</span>
@@ -102,6 +135,14 @@ const AdminLayout = () => {
             <div className="avatar">
               <User size={18} />
             </div>
+            <button 
+              className="icon-btn logout-header-btn" 
+              onClick={handleLogout} 
+              title="Log Out"
+              style={{ marginLeft: '1rem', color: '#ef4444' }}
+            >
+              <LogOut size={20} />
+            </button>
           </div>
         </header>
         

@@ -55,6 +55,12 @@ const AdminAnalytics = () => {
     return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(cents / 100);
   };
 
+  const salesTrendData = orders
+    .filter(o => o.status === 'completed')
+    .slice(0, 10)
+    .reverse()
+    .map(o => parseInt(o.total_amount));
+
   const handleDownloadReport = () => {
     // Generate a simple CSV for now
     let csvContent = "data:text/csv;charset=utf-8,";
@@ -128,7 +134,36 @@ const AdminAnalytics = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) 2fr', gap: '1.5rem' }}>
             <div className="glass-panel" style={{ padding: '2rem' }}>
-              <h3 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><PieChartIcon size={20}/> Payment Methods</h3>
+              <h3 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><PieChartIcon size={20}/> Sales Trend (Last 10)</h3>
+              <div style={{ height: '100px', width: '100%', marginBottom: '1.5rem' }}>
+                <svg width="100%" height="100%" viewBox="0 0 100 40" preserveAspectRatio="none">
+                  <path
+                    d={`M 0 40 ${salesTrendData.map((val, i) => 
+                      `L ${(i / (salesTrendData.length - 1)) * 100} ${40 - (val / Math.max(...salesTrendData)) * 35}`
+                    ).join(' ')} L 100 40 Z`}
+                    fill="url(#trendGradient)"
+                    opacity="0.3"
+                  />
+                  <path
+                    d={`M 0 ${40 - (salesTrendData[0] / Math.max(...salesTrendData)) * 35} ${salesTrendData.map((val, i) => 
+                      `L ${(i / (salesTrendData.length - 1)) * 100} ${40 - (val / Math.max(...salesTrendData)) * 35}`
+                    ).join(' ')}`}
+                    fill="none"
+                    stroke="var(--accent-primary)"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <defs>
+                    <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--accent-primary)" />
+                      <stop offset="100%" stopColor="transparent" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+
+              <h3 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>Payment Methods</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span>Cash</span>
@@ -139,19 +174,11 @@ const AdminAnalytics = () => {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
-                  <span>M-Pesa (Mobile)</span>
+                  <span>M-Pesa</span>
                   <span style={{ fontWeight: 'bold' }}>{metrics.byMpesa}</span>
                 </div>
                 <div style={{ background: 'var(--bg-secondary)', height: '8px', borderRadius: '4px', overflow: 'hidden' }}>
                    <div style={{ width: metrics.totalOrders ? `${(metrics.byMpesa/metrics.totalOrders)*100}%` : '0%', background: 'var(--accent-primary)', height: '100%' }}></div>
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
-                  <span>Card</span>
-                  <span style={{ fontWeight: 'bold' }}>{metrics.byCard}</span>
-                </div>
-                <div style={{ background: 'var(--bg-secondary)', height: '8px', borderRadius: '4px', overflow: 'hidden' }}>
-                   <div style={{ width: metrics.totalOrders ? `${(metrics.byCard/metrics.totalOrders)*100}%` : '0%', background: '#eab308', height: '100%' }}></div>
                 </div>
               </div>
             </div>

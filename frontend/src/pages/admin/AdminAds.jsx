@@ -118,6 +118,9 @@ const AdminAds = () => {
             <div key={ad.id} className="product-card glass-panel" style={{ opacity: ad.is_active ? 1 : 0.6 }}>
               <div className="product-image" style={{ height: '160px' }}>
                 <img src={ad.image_url} alt={ad.title} onError={(e) => e.target.src = 'https://via.placeholder.com/400x200?text=Invalid+Image+URL'} />
+                {ad.is_active && ads.findIndex(a => a.is_active) === ads.indexOf(ad) && (
+                  <span className="badge" style={{ background: 'var(--accent-primary)', color: 'white' }}>LIVE HERO</span>
+                )}
                 {!ad.is_active && <span className="badge out-of-stock">INACTIVE</span>}
               </div>
               <div className="product-info">

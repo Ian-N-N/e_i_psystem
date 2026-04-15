@@ -19,6 +19,27 @@ const verifyCashierOrAdmin = (req, res, next) => {
   });
 };
 
+// @route   GET /api/shifts
+// @desc    Get all shifts (Audit Log for Admin)
+// @access  Admin only
+router.get('/', verifyCashierOrAdmin, async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ error: 'Admin access required for audit logs' });
+    }
+    const result = await db.query(`
+      SELECT s.*, u.username as cashier_name 
+      FROM shifts s
+      LEFT JOIN users u ON s.cashier_id = u.id
+      ORDER BY s.start_time DESC
+    `);
+    res.json(result.rows);
+  } catch (err) {
+    console.error('Error fetching shift history:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 // @route   GET /api/shifts/current
 // @desc    Get the current open shift for the logged-in user
 // @access  Cashier/Admin

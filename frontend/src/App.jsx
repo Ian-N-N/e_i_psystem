@@ -7,9 +7,11 @@ import InventoryLogs from './pages/InventoryLogs';
 import POS from './pages/POS';
 import Login from './pages/Login';
 import AdminAnalytics from './pages/admin/AdminAnalytics';
+import ShiftHistory from './pages/admin/ShiftHistory';
 import AdminAds from './pages/admin/AdminAds';
 import AdminRequests from './pages/admin/AdminRequests';
 import CustomerLogin from './pages/customer/CustomerLogin';
+import LoginSelection from './pages/LoginSelection';
 import StoreFront from './pages/customer/StoreFront';
 import SalesHistory from './pages/SalesHistory';
 import Register from './pages/Register';
@@ -25,7 +27,8 @@ function App() {
           {/* Public Customer Routes wrapped in header/footer */}
           <Route element={<CustomerLayout />}>
             <Route path="/" element={<StoreFront />} />
-            <Route path="/login" element={<CustomerLogin />} />
+            <Route path="/login" element={<LoginSelection />} />
+            <Route path="/customer-login" element={<CustomerLogin />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
@@ -42,6 +45,7 @@ function App() {
               <Route path="inventory" element={<InventoryLogs />} />
               <Route path="sales" element={<SalesHistory />} />
               <Route path="analytics" element={<AdminAnalytics />} />
+              <Route path="shifts" element={<ShiftHistory />} />
               <Route path="ads" element={<AdminAds />} />
               <Route path="requests" element={<AdminRequests />} />
             </Route>

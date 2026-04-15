@@ -1,13 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, Link } from 'react-router-dom';
+import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { ShoppingCart, LogIn, Search, User, ShoppingBag, Sun, Moon, MapPin, Phone, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './CustomerLayout.css'; // Make sure to create this CSS file
 
 const CustomerLayout = () => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [isDark, setIsDark] = useState(true);
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
 
   // Apply theme on mount
   useEffect(() => {
@@ -67,7 +73,7 @@ const CustomerLayout = () => {
                 <User size={20} />
                 <span>Hi, {user.email.split('@')[0]}</span>
               </div>
-              <button className="btn btn-outline" onClick={logout} style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}>Logout</button>
+              <button className="btn btn-outline" onClick={handleLogout} style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}>Logout</button>
             </div>
           ) : (
             <Link to="/login" className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

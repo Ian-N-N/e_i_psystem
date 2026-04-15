@@ -14,12 +14,6 @@ const StoreFront = () => {
   // Get search term from the Global Header
   const { search } = useOutletContext() || { search: '' };
 
-  useEffect(() => {
-    fetchProducts();
-    fetchAdvertisements();
-    fetchCategories();
-  }, []);
-
   const fetchProducts = async () => {
     try {
       const res = await fetch('http://localhost:5000/api/products');
@@ -57,6 +51,12 @@ const StoreFront = () => {
     }
   };
 
+  useEffect(() => {
+    fetchProducts();
+    fetchAdvertisements();
+    fetchCategories();
+  }, []);
+
   const formatPrice = (cents) => {
     return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(cents / 100);
   };
@@ -67,28 +67,45 @@ const StoreFront = () => {
     return matchesSearch && matchesCategory;
   });
 
+  const displayAd = advertisements.length > 0 ? advertisements[0] : {
+    title: 'Welcome to DeviceDen',
+    image_url: '/ads/hero_ad.png',
+    link_url: null
+  };
+
   return (
-    <div className="storefront-container" style={{ minHeight: 'auto' }}>
+    <div className="storefront-container" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      
+      {/* Hero Section - Relocated and Forced Visible */}
+      <div 
+        className="hero-section has-ad"
+        style={{ 
+          backgroundImage: `url("${displayAd.image_url}")`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          minHeight: '280px',
+          display: 'flex',
+          width: '100%',
+          marginTop: '0'
+        }}
+      >
+        <div className="hero-overlay"></div>
+        <div className="hero-content">
+          <h1>{displayAd.title}</h1>
+          <p>
+            {advertisements.length > 0 
+              ? 'Premium selection for sophisticated tech enthusiasts.' 
+              : 'Premium Electronics & Accessories'}
+          </p>
+          {displayAd.link_url && (
+            <button className="btn btn-primary" style={{ marginTop: '1.5rem' }}>View Offers</button>
+          )}
+        </div>
+      </div>
+
       {/* Main Content */}
-      <main className="store-main" style={{ paddingTop: '1rem' }}>
-        {/* Banner Section */}
-        {advertisements.length > 0 ? (
-          <div className="banner-slider">
-            <div className="banner-image" style={{ backgroundImage: `url(${advertisements[0].image_url})` }}>
-              <div className="banner-content">
-                <h2>{advertisements[0].title}</h2>
-                {advertisements[0].link_url && (
-                  <button className="btn btn-primary">Shop Now</button>
-                )}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="hero-section glass-panel">
-            <h1>Welcome to DeviceDen</h1>
-            <p>Premium Electronics & Accessories</p>
-          </div>
-        )}
+      <main className="store-main" style={{ padding: '2rem 3rem' }}>
+        {/* Categories Bar */}
 
         {/* Categories Bar */}
         <div className="categories-bar">
